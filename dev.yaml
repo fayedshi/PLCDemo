@@ -28,8 +28,8 @@ NVR_LIST:
     PORT: 554
 
 
-INFLUX_DB:
-  URL: http://localhost:8181
+QUEST_DB:
+  URL: http://localhost:9000
   TOKEN: apiv3_ntcKjOE7rToG5Z9tcxJ9XQj1_8Bm-ANFgIECpNtyhPeBuSJstAglB_pF1awNFt9oUcCZL4Og9kwd3wnMDG29gQ
 
 #todo: max 24 hours?

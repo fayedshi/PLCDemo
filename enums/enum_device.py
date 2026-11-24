@@ -6,7 +6,7 @@ from enum import Enum
 class Device(Enum):
     # control = 1     
     windows = 1     
-    # dampers = 2     
+    # dampers = 2 #已废弃，跟窗合并一起    
     blowers = 3     
     fans = 4   
     ac =5

@@ -24,6 +24,7 @@ from datetime import datetime
 from database import AsyncSessionLocal, Base, engine
 from routers.gran_router import read_granaries 
 from enums.enum_device import Device
+import asyncpg
 from logger.demo_logger import logger
 
 # ==================== 1. 全局变量 ====================
@@ -79,8 +80,9 @@ async def lifespan(app: FastAPI):
     app.state.write_single_reg=write_single_reg
 
     # influx db
-    app.state.influx_db_url=config_data["INFLUX_DB"]['URL']
-    app.state.influx_token=config_data["INFLUX_DB"]["TOKEN"]
+    app.state.questdb_conf = "http::addr=localhost:9000;"
+    app.state.quest_db_url=config_data["QUEST_DB"]['URL']
+    app.state.influx_token=config_data["QUEST_DB"]["TOKEN"]
     
     # customize polling frequency in different cases
     app.state.read_temp_humid_interval={}
@@ -113,8 +115,17 @@ async def lifespan(app: FastAPI):
     try:
         polling_tasks = await initialize()
         # polling_tasks=[]
+
+        app.state.qdb_pool = await asyncpg.create_pool(
+            host="localhost",
+            port=8812,
+            user="admin",
+            password="quest",
+            database="qdb"  # QuestDB 固定默认库名为 qdb
+        )
         yield
     finally:
+        await app.state.qdb_pool.close()
         logger.info("正在断开 所有PLC 连接...")
         for task in polling_tasks:
             task.cancel()
@@ -208,14 +219,14 @@ async def initialize():
 
         
         
-        polling_tasks=[task_check_plc_connection, task_read_temp, task_check_alarm, 
+        polling_tasks=[task_check_plc_connection, 
+                task_check_alarm, 
+                task_read_temp, 
                 task_store_temp,
                 task_read_humid, 
                 task_store_humid, 
                 task_read_power, 
                 task_store_power,
-                # task_read_gas,
-                # task_store_gas,
                 task_read_dev_states
                 ]
         if 'gas_detect' in gran:
@@ -302,7 +313,9 @@ async def check_temp_alarm(event_type, house_code,index):
     logger.debug('in check_temp_alarm')
     while(True):
         if not app.state.global_plc_cache[index]:
+            logger.info(f'No data in global_plc_cache[{index}], wait for 2 secs')
             await asyncio.sleep(2)
+            continue
         curr_max_temp = round(max(app.state.global_plc_cache[index])/10,1)
         # logger.debig(f'current max temperature: {curr_max_temp}, limit: {app.state.TEMP_UPPER_LIMIT_LIST[index]}')
         if curr_max_temp >= app.state.TEMP_UPPER_LIMIT_LIST[index]:
@@ -478,6 +491,7 @@ async def store_temp(index, house_code):
         if not app.state.global_plc_cache[index]:
             logger.info('No data in temp cache, waiting for 2secs **********************')
             await asyncio.sleep(2)
+            continue
         await prep_store_data_cache(app.state.global_plc_cache[index], house_code, 'plc_temp_data','temp')
         logger.debug(f'【温度数据存储成功 house-{house_code}】')
         await asyncio.sleep(GLOBAL_STORAGE_INTERVAL)
@@ -487,6 +501,7 @@ async def store_humid(index, house_code):
     while True:
         if not app.state.global_humid_cache[index]:
             await asyncio.sleep(2)
+            continue
         await prep_store_data_cache(app.state.global_humid_cache[index], house_code, 'plc_humid_data','humid')
         # await prep_store_data_cache(humid_cache, house_code, 'plc_humid_data','humid')
         logger.debug(f'【Humidity数据存储成功 house-{house_code}】')
@@ -496,6 +511,7 @@ async def store_power(index,  house_code):
     while True:
         if(not app.state.global_power_cache[index]):
             await asyncio.sleep(2)
+            continue
         await prep_store_data_cache(app.state.global_power_cache[index], house_code, 'plc_power_data','power')
         logger.debug(f'【house-{house_code}能耗数据存储成功】')
         await asyncio.sleep(GLOBAL_STORAGE_INTERVAL)
@@ -505,6 +521,7 @@ async def store_gas(index, house_code):
     while True:
         if(not app.state.global_gas_cache[index]):
             await asyncio.sleep(2)
+            continue
         await prep_store_data_cache(app.state.global_gas_cache[index], house_code, 'plc_gas_data','gas')
         logger.debug(f'【house-{house_code}气体检测数据存储成功】')
         await asyncio.sleep(GLOBAL_STORAGE_INTERVAL)
@@ -601,7 +618,7 @@ async def send_to_influx(payload_text: str):
         "Authorization": f"Token {app.state.influx_token}",
         "Content-Type": "text/plain; charset=utf-8"
     }
-    WRITE_URL = f"{app.state.influx_db_url}/api/v3/write_lp?db={DATABASE_NAME}&precision=ns"
+    WRITE_URL = f"{app.state.quest_db_url}/write"
 
     # 使用 httpx.AsyncClient 建立异步 HTTP 客户端
     async with httpx.AsyncClient() as client:

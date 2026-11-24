@@ -1,17 +1,20 @@
+import urllib
+import requests                      
 from fastapi import APIRouter, Request, Query
 
 from datetime import timedelta
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query
 
 from influxdb_client_3 import InfluxDBClient3
 import numpy as np
 import pandas as pd
-
+import io
 from date_util import to_utctime
 
 from fastapi import APIRouter, Query
 from logger.demo_logger import logger
+import pyarrow.parquet as pq
 
 # 创建数据库表
 
@@ -26,7 +29,7 @@ router = APIRouter()
 @router.get("/api/tempreport")
 def show_cords_temp(request: Request, input_time: str, house_code: str):
     logger.info(f'input_time: {input_time}')
-    influx_client=InfluxDBClient3(host=request.app.state.influx_db_url, token=request.app.state.influx_token, database="my_db")
+    # influx_client=InfluxDBClient3(host=request.app.state.quest_db_url, token=request.app.state.influx_token, database="my_db")
     
     # input_time = obj.get('input_time')
     # start_time = f"{input_time}:00Z"
@@ -39,17 +42,17 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
 
     if not input_time:
         query = f"""
-            SELECT {temp_all_cols},time FROM plc_temp_data 
-            WHERE station_id= '{house_code}' and time >= NOW() - INTERVAL '1 day'
-            order by time desc limit 1
+            SELECT {temp_all_cols},timestamp FROM plc_temp_data 
+            WHERE station_id= '{house_code}' and timestamp >=  dateadd('d', -1, now())
+            order by timestamp desc limit 1
             """
     else:
         start_time=to_utctime(input_time)
         query = f"""
-            SELECT {temp_all_cols}, time 
+            SELECT {temp_all_cols}, timestamp 
             FROM plc_temp_data 
-            WHERE station_id= '{house_code}' and time >= '{start_time}' 
-            order by time asc
+            WHERE station_id= '{house_code}' and timestamp >= '{start_time}' 
+            order by timestamp asc
             limit 1
             """
 
@@ -57,12 +60,20 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
     try:
         # language="sql" 显式指定使用 SQL引擎
         logger.info(f'to exectue,{query}')
-        table = influx_client.query(query=query, language="sql")
+        resp = requests.get(
+            f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
+            params={"query": query, "fmt": "parquet"}
+        )
+        resp.raise_for_status()
+        table = pq.read_table(io.BytesIO(resp.content))
+
+        # encoded_query = urllib.parse.quote(query)
+        # df = pd.read_csv(f"{request.app.state.questdb_url}/exp?query={encoded_query}")
 
         # 4. 将 PyArrow Table 转换为 Pandas DataFrame
         if table.num_rows == 0:
             return pd.DataFrame()
-        # 将 PyArrow Table 转换为 Pandas DataFrame 以便后续分析
+        # # 将 PyArrsow Table 转换为 Pandas DataFrame 以便后续分析
         df = table.to_pandas()
         logger.info(f'found data, {df}')
         logger.info(f"查询到 {len(df)} 条数据")
@@ -70,14 +81,14 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
         return df.to_dict(orient="records")[0]
     except Exception as e:
         logger.error(f"查询失败: {e}")
-    finally:
-        influx_client.close()
+    # finally:
+    #     influx_client.close()
 
 
 @router.get("/api/temp-trend")
 def get_history_data(request: Request,house_code: str, start_time: str,end_time: str, layer: int, options: list[str] = Query([])):
 
-    influx_client=InfluxDBClient3(host=request.app.state.influx_db_url, token=request.app.state.influx_token, database="my_db")
+    # influx_client=InfluxDBClient3(host=request.app.state.influx_db_url, token=request.app.state.influx_token, database="my_db")
     logger.info(f'house code: {house_code}, start_time: {start_time},options: {options}')
     # 1. 动态生成 140 个列名的列表：['temp0', 'temp1', ..., 'temp139']
     
@@ -91,9 +102,9 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     str_temp_sum = " + ".join(temps_arr)
     str_temps_arr=",".join(temps_arr)
 
-    min_temp_clause= f"ROUND(MIN(LEAST({str_temps_arr}))/10.0,1) AS min_temp"
-    max_temp_clause =f"ROUND(MAX(GREATEST({str_temps_arr}))/10.0,1) AS max_temp"
-    avg_temp_clause= f"ROUND(AVG(({str_temp_sum}) / {partial_len})/10.0, 1) AS avg_temp"
+    min_temp_clause= f"cast(ROUND(MIN(LEAST({str_temps_arr}))/10.0,1) as decimal(10,1)) AS min_temp"
+    max_temp_clause =f"cast(ROUND(MAX(GREATEST({str_temps_arr}))/10.0,1) as decimal(10,1)) AS max_temp"
+    avg_temp_clause= f"cast(ROUND(AVG(({str_temp_sum}) / {partial_len})/10.0, 1) as decimal(10,1)) AS avg_temp"
             
     clauses=[]
     temp_clauses=[]
@@ -102,9 +113,9 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     humid_cols = [f"humid{i}" for i in range(start_index, full_len, step)]
     str_humid_sum = " + ".join(humid_cols)
     str_humid_cols=",".join(humid_cols)
-    min_humid_clause= f"ROUND(MIN(LEAST({str_humid_cols}))/10.0,1) AS min_humid"
-    max_humid_clause =f"ROUND(MAX(GREATEST({str_humid_cols}))/10.0,1) AS max_humid"
-    avg_humid_clause= f"ROUND(AVG(({str_humid_sum}) / {partial_len})/10.0, 1) AS avg_humid"
+    min_humid_clause= f"cast(ROUND(MIN(LEAST({str_humid_cols}))/10.0,1) as decimal(10,1)) AS min_humid"
+    max_humid_clause =f"cast(ROUND(MAX(GREATEST({str_humid_cols}))/10.0,1) as decimal(10,1)) AS max_humid"
+    avg_humid_clause= f"cast(ROUND(AVG(({str_humid_sum}) / {partial_len})/10.0, 1) as decimal(10,1)) AS avg_humid"
 
     if 'min' in options:
         clauses.append(min_temp_clause)
@@ -133,14 +144,14 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     query = f"""
         SELECT 
             {clauses_str},
-            DATE_BIN(INTERVAL '1 hour', a.time, TIMESTAMP '1970-01-01 00:00:00') chart_time 
+            
+            timestamp_floor('1h', a.timestamp) AS chart_time,
         FROM plc_temp_data a left join plc_humid_data b 
-            on DATE_BIN(INTERVAL '1 hour', a.time, TIMESTAMP '1970-01-01 00:00:00')=DATE_BIN(INTERVAL '1 hour', b.time, TIMESTAMP '1970-01-01 00:00:00') 
+            on timestamp_floor('1h', a.timestamp)  = timestamp_floor('1h', b.timestamp)
         where 
             a.station_id= '{house_code}' and b.station_id= '{house_code}' and
-            a.time between '{start}' AND '{end}' 
-            AND b.time BETWEEN '{start}' AND '{end}' 
-            and a.temp0 is not null
+            a.timestamp  between '{start}' AND '{end}' 
+            AND b.timestamp  BETWEEN '{start}' AND '{end}' 
         group by chart_time 
         order by chart_time ASC
         """
@@ -151,7 +162,7 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     #             {temp_clause_str},
     #             DATE_BIN(INTERVAL '1 hour', time, TIMESTAMP '1970-01-01 00:00:00') AS chart_time
     #         FROM plc_temp_data
-    #         WHERE time BETWEEN '{start}' AND '{end}' AND temp0 IS NOT NULL
+    #         WHERE timestamp BETWEEN '{start}' AND '{end}' AND temp0 IS NOT NULL
     #         GROUP BY chart_time
     #     ),
     #     humid_aligned AS (
@@ -159,7 +170,7 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     #             {humid_clause_str},
     #             DATE_BIN(INTERVAL '1 hour', time, TIMESTAMP '1970-01-01 00:00:00') AS chart_time
     #         FROM plc_humid_data
-    #         WHERE time BETWEEN '{start}' AND '{end}' 
+    #         WHERE timestamp BETWEEN '{start}' AND '{end}' 
     #         GROUP BY chart_time
     #     )
         
@@ -178,8 +189,14 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     # 3. 执行查询并转换数据
     try:
         # language="sql" 显式指定使用 SQL引擎
-        # logger.info('to exectue',query)
-        table = influx_client.query(query=query, language="sql")
+        logger.info(f'to exectue {query}')
+        # table = influx_client.query(query=query, language="sql")
+        resp = requests.get(
+            f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
+            params={"query": query, "fmt": "parquet"}
+        )
+        resp.raise_for_status()
+        table = pq.read_table(io.BytesIO(resp.content))
 
         # 4. 将 PyArrow Table 转换为 Pandas DataFrame
         if table.num_rows == 0:
@@ -206,6 +223,6 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
         return json_structure
     except Exception as e:
         logger.error(f"查询失败: {e}")
-    finally:
-        influx_client.close()
+    # finally:
+    #     influx_client.close()
 

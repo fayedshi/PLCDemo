@@ -1,15 +1,17 @@
 import asyncio
+import io
 
 from fastapi import APIRouter, Request, WebSocket
 
 
 from fastapi import APIRouter, Request
-
+import pyarrow.parquet as pq
 from influxdb_client_3 import InfluxDBClient3
 import pandas as pd
 
 
 from fastapi import APIRouter
+import requests
 from logger.demo_logger import logger
 
 router = APIRouter()
@@ -31,7 +33,7 @@ async def websocket_endpoint(websocket: WebSocket, gran_code: str):
 @router.get("/api/gas/querygas")
 def show_cords_temp(request: Request, input_time: str, house_code: str):
     logger.info(f'input_time: {input_time}')
-    influx_client = InfluxDBClient3(host=request.app.state.influx_db_url, token=request.app.state.influx_token, database="my_db")
+    # influx_client = InfluxDBClient3(host=request.app.state.influx_db_url, token=request.app.state.influx_token, database="my_db")
     
     # input_time = obj.get('input_time')
     # start_time = f"{input_time}:00Z"
@@ -41,7 +43,7 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
     
     gas_cols = [f"gas{i}" for i in range(69)]
     gas_all_cols = ", ".join(gas_cols)
-    time_clause= f"'{input_time}'" if input_time else "NOW() - INTERVAL '1 day'"
+    time_clause= f"'{input_time}'" if input_time else "dateadd('d', -1, now())"
 
     query = f"""
             SELECT {gas_all_cols},time FROM plc_gas_data 
@@ -50,7 +52,12 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
             """
     try:
         logger.info(f'to exectue {query}')
-        table = influx_client.query(query=query, language="sql")
+        resp = requests.get(
+            f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
+            params={"query": query, "fmt": "parquet"}
+        )
+        resp.raise_for_status()
+        table = pq.read_table(io.BytesIO(resp.content))
 
         # 4. 将 PyArrow Table 转换为 Pandas DataFrame
         if table.num_rows == 0:
@@ -64,5 +71,3 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
         return list(dict_obj.values())
     except Exception as e:
         logger.error(f"查询失败: {e}")
-    finally:
-        influx_client.close()
