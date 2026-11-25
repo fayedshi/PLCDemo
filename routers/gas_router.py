@@ -46,9 +46,9 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
     time_clause= f"'{input_time}'" if input_time else "dateadd('d', -1, now())"
 
     query = f"""
-            SELECT {gas_all_cols},time FROM plc_gas_data 
-            WHERE station_id= '{house_code}' and time >= {time_clause}
-            order by time asc limit 1
+            SELECT {gas_all_cols},timestamp FROM plc_gas_data 
+            WHERE station_id= '{house_code}' and timestamp >= {time_clause}
+            order by timestamp asc limit 1
             """
     try:
         logger.info(f'to exectue {query}')
