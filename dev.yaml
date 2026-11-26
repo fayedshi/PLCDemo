@@ -38,7 +38,7 @@ granaries:
         mapping:
           window_src: [2, 4, 6, 10]
           fan_start: 27  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [32, -1, 33, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         blowerWindow:
           src_start: 11 #windows src连续开始地址
