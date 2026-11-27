@@ -250,7 +250,7 @@ async def init_admin():
             logger.error(f"admin用户入库失败，已自动回滚: {e}")
 
 # 每次最多读取120个寄存器
-async def partial_read(house_index, plc_client, start_address, cnt):
+async def partial_read(plc_client, start_address, cnt):
     # plc_lock= app.state.dev_state_locks[house_index]
     # async with plc_lock:
     result = await plc_client.read_holding_registers(address=start_address, count=cnt, device_id=1)
@@ -346,7 +346,7 @@ async def load_dev_states(plc_client, house_index):
         if cate in states_obj:
             start=states_obj[cate][0]
             end=states_obj[cate][1]
-            dev_state_cache = await partial_read(house_index, plc_client, start, end - start + 1)
+            dev_state_cache = await partial_read(plc_client, start, end - start + 1)
             states_buffer_obj[cate] = dev_state_cache
 
     return states_buffer_obj
@@ -408,10 +408,10 @@ async def clear_alarm(event_type, custom_key, house_code):
 
 
 # async def read_temp_data(temp_start_addr, plc_client):
-#     temp_data=await partial_read(index, plc_client, temp_start_addr, 120)
+#     temp_data=await partial_read( plc_client, temp_start_addr, 120)
 #     # logger.info(f"【采集成功】温度数据: {global_plc_cache[0]} | 时间: ")
 #     # break
-#     temp_data.extend(await partial_read(index, plc_client,temp_start_addr+120,20))
+#     temp_data.extend(await partial_read( plc_client,temp_start_addr+120,20))
 #     return temp_data
 
 # 设备故障检查
@@ -442,14 +442,14 @@ async def read_temp(index, plc_client, house_code):
     while(True):
         try:
             temp_start = get_start_reg_addr(granaries[index], 'temp')
-            temp_data=await partial_read(index, plc_client,temp_start,120)
+            temp_data=await partial_read( plc_client,temp_start,120)
             # logger.info(f"【采集成功】温度数据: {global_plc_cache[0]} | 时间: ")
             # break
-            temp_data.extend(await partial_read(index, plc_client, temp_start+120, 20))        
+            temp_data.extend(await partial_read(plc_client, temp_start+120, 20))        
             # 读取室外温度
             
             ext_temp_addr = get_start_reg_addr(granaries[index],'ext-temp')
-            external_temp =await partial_read(index, plc_client,ext_temp_addr,1)
+            external_temp =await partial_read( plc_client,ext_temp_addr,1)
             logger.debug(f'ext_temp_addr: {ext_temp_addr} , external_temp:{external_temp}')
             # logger.info(f'temp_data: {temp_data}')
             res =  check_cache_val(temp_data, 2000)
@@ -518,8 +518,8 @@ async def read_humid(index, plc_client, house_code):
             # logger.info('in process_humid')
             # 读取140个湿度数据
             humid_start = get_start_reg_addr(granaries[index],'humid')
-            humid_cache=await partial_read(index, plc_client, humid_start,120)
-            humid_cache.extend(await partial_read(index, plc_client,humid_start + 120, 20))
+            humid_cache=await partial_read( plc_client, humid_start,120)
+            humid_cache.extend(await partial_read( plc_client,humid_start + 120, 20))
             if not check_cache_val(humid_cache, 2000):
                 logger.info(f"house-{house_code}*****************check_cache_val false: ，等待1分钟")
                 await asyncio.sleep(60)
@@ -533,7 +533,7 @@ async def read_power(index, plc_client, house_code):
     while True:
         try:
             logger.debug('in read_power')
-            raw_regs=await partial_read(index, plc_client,405,10)
+            raw_regs=await partial_read( plc_client,405,10)
             logger.info(f'power raw_regs, {raw_regs}')
             data = []
             # 每次跳 2 步
@@ -558,7 +558,7 @@ async def read_gas(index, plc_client, house_code):
             # logger.info('in read_gas')
             gas_start =settings.granaries[index]['gas_detect']['gas_start']
             logger.info(f'gas start: {gas_start}')
-            raw_regs=await partial_read(index, plc_client,gas_start,69)
+            raw_regs=await partial_read( plc_client,gas_start,69)
             logger.debug(f'gas raw_regs: {raw_regs}')
             for indx, reg in enumerate(raw_regs):
                 if indx<32 or indx in (64,65):

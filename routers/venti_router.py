@@ -176,31 +176,31 @@ async def get_venti_status():
     return status_list
 
 
-@router.websocket("/ws/dev-state/{house_code}")
-async def websocket_dev_state_endpoint(websocket: WebSocket, house_code):
+@router.websocket("/ws/dev-state/{house_index}/{cc_index}")
+async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, cc_index: int):
     await websocket.accept()
-    logger.info(f"发现/ws/dev-state/{house_code}前端客户端已连接！")
+    logger.info(f"发现/ws/dev-state/{house_index}前端客户端已连接！")
     try:
-        house_index = int(house_code) -1
-        states_obj= settings.granaries[house_index]['devices_addr']['states']
+        # house_index = int(house_index)
+        states_obj= settings.granaries[house_index]['PLC-Cabin-List'][cc_index]['states']
         states_buffer={}
         # logger.info(f'dev_start: {dev_start}')
-        plc_client=websocket.app.state.plc_conns[house_index]['MAIN']
+        plc_client = websocket.app.state.plc_conns[house_index][cc_index]
         logger.info(f'plc_client: {plc_client}')
-        cates=['switch','windows',  'blowers','fans','ac']
+        cates=['switch','window','fan','valve']
         while True:
             for cate in cates:
                 if cate in states_obj:
                     start=states_obj[cate][0]
                     end=states_obj[cate][1]
-                    dev_state_cache = await websocket.app.state.partial_read(house_index, plc_client, start, end - start + 1)
+                    dev_state_cache = await websocket.app.state.partial_read(plc_client, start, end - start + 1)
                     states_buffer[cate] = dev_state_cache
             logger.debug(f'states_buffer: {states_buffer}')
             await websocket.send_json(states_buffer)
             # send to vue every 2 sec
             await asyncio.sleep(1)
     except Exception as e:
-        logger.info(f"ws/dev-state house-{house_code}客户端断开连接 : {e}")
+        logger.info(f"ws/dev-state house-{house_index+1}客户端断开连接 : {e}")
 
 
 @router.get("/api/dev-address")

@@ -34,35 +34,18 @@ granaries:
           src: [2, 4, 6, 10]
           target_start: 27 #表示连续，从27开始4个数
         
-        window: [1, 18] # 合并风门
+        window: [1, 2, 3, 4, 5] # 合并风门
         mapping:
-          window_src: [2, 4, 6, 10]
+          window_src: [2, 4]
           fan_start: 27  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [32, -1, 33, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [32, 33] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
-        blowerWindow:
-          src_start: 11 #windows src连续开始地址
-          src_end: 18   #windows src连续结束地址
-          target_start: 19
-          # target_end: 26
-        ac: [33, 34]
-        temp:
-          - 35
-          - 174
-        humid:
-          - 175
-          - 314
-        ext-temp:
-          - 361
-        ext-humid:
-          - 362
         # 设备状态信息
         states:
           switch: [363, 363]
-          windows: [365, 382]
-          blowers: [383, 390]
-          fans: [391, 394]
-          ac: [395, 396]
+          window: [365, 369]
+          valve: [383, 390]
+          fan: [391, 394]
         gas_detect:
           PLC_IP: 192.168.0.22
           PLC_PORT: 503
@@ -71,45 +54,27 @@ granaries:
       # plc cainnet #2
       - PLC_IP: 192.168.0.20
         PLC_PORT: 502
-        witch:
+        switch:
           - 399
           - 399
-        windows: [1, 18] # 合并风门
-        fanWindow:
-          src: [2, 4, 6, 10]
-          target_start: 27 #表示连续，从27开始4个数
-        blowerWindow:
-          src_start: 11 #windows src连续开始地址
-          src_end: 18 #windows src连续结束地址
-          target_start: 19
+        # windows: [1, 18] # 合并风门
+        window: [6, 7, 8, 9, 10] # 合并风门
+        mapping:
+          window_src: [6,10]
+          fan_start: 29  # _start表示连续的地址，从27开始，数量与window_src一致
+          valve_list: [-1, 34] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+        
+        # fanWindow:
+        #   src: [2, 4, 6, 10]
+        #   target_start: 27 #表示连续，从27开始4个数
+        # blowerWindow:
+        #   src_start: 11 #windows src连续开始地址
+        #   src_end: 18 #windows src连续结束地址
+        #   target_start: 19
           # target_end: 26
-        ac:
-          - 33
-          - 34
-        temp:
-          - 35
-          - 174
-        humid:
-          - 175
-          - 314
-        ext-temp:
-          - 361
-        ext-humid:
-          - 362
       # 设备状态信息
         states:
-          switch:
-            - 363
-            - 363
-          windows:
-            - 365
-            - 382
-          blowers:
-            - 383
-            - 390
-          fans:
-            - 391
-            - 394
-          ac:
-            - 395
-            - 396
+          switch: [363, 363]
+          window: [370, 374]
+          valve: [383, 390]
+          fan: [391, 394]
