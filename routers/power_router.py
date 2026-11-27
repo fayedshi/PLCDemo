@@ -68,6 +68,8 @@ def get_power_history(request: Request, house_code, start_time: str,end_time: st
             df['timestamp'] = df['timestamp'].dt.strftime('%Y-%m-%d')
         elif interval=='1M':
             df['timestamp'] = df['timestamp'].dt.strftime('%Y-%m')
+        elif interval=='1h':
+            df['timestamp'] = df['timestamp'].dt.strftime('%Y-%m-%d %H')
         # final_df = df[['timestamp', 'avg_temp', 'avg_humid']]
         # 某个时间点可能没有数据，需要将NaN转为None ,前端js可以识别null
 
