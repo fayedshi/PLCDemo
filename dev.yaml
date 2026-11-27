@@ -100,7 +100,7 @@ granaries:
         - 399
       windows: [1, 12] # 合并风门
       fanWindow:
-        src: [2, 4]
+        src: [2, 4, 6, 10]
         target_start: 27 #表示连续，从27开始4个数
       blowerWindow:
         src_start: 11 #windows src连续开始地址
