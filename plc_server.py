@@ -357,7 +357,7 @@ async def load_dev_states(plc_client, house_index):
             start=states_obj[cate][0]
             end=states_obj[cate][1]
             dev_state_cache = await partial_read(house_index, plc_client, start, end - start + 1)
-            logger.info(f'house-{house_index+1}, cate {cate}, dev_state_cache: {dev_state_cache}')
+            # logger.info(f'house-{house_index+1}, cate {cate}, dev_state_cache: {dev_state_cache}')
             states_buffer_obj[cate] = dev_state_cache
 
     return states_buffer_obj
