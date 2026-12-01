@@ -2,6 +2,7 @@ import os
 import logging
 from logging.handlers import RotatingFileHandler
 import threading
+from config import settings
 
 class MyLogger:
     _instance = None
@@ -15,17 +16,21 @@ class MyLogger:
                 cls._instance._initialized = False
         return cls._instance
 
-    def __init__(self, log_dir="logs", log_level=logging.INFO):
+    # log_level=logging.INFO
+    def __init__(self, log_dir="logs"):
         if self._initialized:
             return
-        
+        config_data = settings.raw_config
+        # log_level= logging.config_data['LOG_LEVEL']
         # 1. 创建日志存放目录
         if not os.path.exists(log_dir):
             os.makedirs(log_dir)
 
         # 2. 获取或创建名为 'project_logger' 的根日志记录器
+        
         self.logger = logging.getLogger("project_logger")
-        self.logger.setLevel(log_level)
+        self.logger.setLevel(config_data.get('LOG_LEVEL','INFO'))
+        # self.logger.setLevel('DEBUG')
         self.logger.propagate = False # 防止重复打印
 
         # 3. 定义统一的日志输出格式

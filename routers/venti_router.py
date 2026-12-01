@@ -179,7 +179,7 @@ async def get_venti_status():
 @router.websocket("/ws/dev-state/{house_index}/{cc_index}")
 async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, cc_index: int):
     await websocket.accept()
-    logger.info(f"发现/ws/dev-state/{house_index}前端客户端已连接！")
+    logger.info(f"发现/ws/dev-state/{house_index}/{cc_index}前端客户端已连接！")
     try:
         # house_index = int(house_index)
         states_obj= settings.granaries[house_index]['PLC-Cabin-List'][cc_index]['states']
@@ -200,7 +200,7 @@ async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, c
             # send to vue every 2 sec
             await asyncio.sleep(1)
     except Exception as e:
-        logger.info(f"ws/dev-state house-{house_index+1}客户端断开连接 : {e}")
+        logger.info(f"ws/dev-state/house_{house_index}/{cc_index}客户端断开连接 : {e}")
 
 
 @router.get("/api/dev-address")
@@ -220,33 +220,30 @@ async def get_dev_addr_list(house_index):
 async def control_window(request: Request, data: dict,  admin_info = Depends(is_admin)):
     action = data.get('action')
     dev_id=data.get('dev_id')
-    house_index = int(data.get('house_code')) -1
+    house_index = data.get('house_index')
+    cc_index= data.get('cc_index')
     print(f'准备写入设备id {dev_id} , action: {action}')
     job_lock = request.app.state.plc_locks[house_index]
     # todo: 枷锁精确到某个设备
     if job_lock.locked():
         return {
             "status": "busy", 
-            "message": f"仓房{data.get('house_code')} 正处于通风作业中，请稍后再试！"
+            "message": f"仓房{data.get('house_index')} 正处于通风作业中，请稍后再试！"
         }
     
     try:
-        plc_client = request.app.state.plc_conns[house_index]['MAIN']
+        # plc_client = request.app.state.plc_conns[house_index]['MAIN']
+        plc_client = request.app.state.plc_conns[house_index][cc_index]
         # logger.info('got plc client')
-        if dev_id:
-            # dev_info = dev_id.split('-')
-            await request.app.state.write_single_reg(plc_client, dev_id, action)
-            # await request.app.state.write_single_reg(plc_client, target_addr, action_type)
-            print(f'写入PLC成功，设备id {dev_id}，动作 {action}')
-        else:
-            # todo: type not passed in
-            batch_dev_address={'window':31,'door':32}
-            category_type = data.get('category_type')
-            await request.app.state.write_single_reg(plc_client, batch_dev_address[category_type], action)
-            print(f'写入PLC全控设备{category_type}成功')
+        # if dev_id:
+        await request.app.state.write_single_reg(plc_client, dev_id, action)
+        # await request.app.state.write_single_reg(plc_client, target_addr, action_type)
+        print(f'写入PLC成功, 设备id {dev_id}，动作 {action}')
     except Exception as e:
-        print(f"/api/dev/control 写入PLC异常: {e}")
-    return {"status":"success", "message": f"仓房{data.get('house_code')} 写入PLC成功，设备id {dev_id}，动作 {action}"}
+        logger.error(f"/api/dev/control 写入PLC异常: {e}")
+        # return {"status":"failed", "message": f"仓房{data.get('house_index')} 写入PLC失败，设备id {dev_id}，动作 {action}"}
+        raise HTTPException(status_code=500, detail=f"仓房{data.get('house_index')} 写入PLC失败，设备id {dev_id}，动作 {action}")
+    return {"status":"success", "message": f"仓房{data.get('house_index')} 写入PLC成功，设备id {dev_id}，动作 {action}"}
 
 # async def write_single_reg(plc_client, start_add: int, action_val:int):
 #     # 这里容易引起问题，如果关两个窗的间隙，锁被另一个线程拿到了去开了其中一扇窗
