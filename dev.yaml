@@ -63,39 +63,42 @@ granaries:
           fan: [383, 384]
           valve: [380, 381]
 
-  - code: '001'
+  # start of real granaries config
+  - code: '023'
     PLC-Cabin-List:
       # plc cainnet #1
-      - PLC_IP: 192.168.0.20
-        PLC_PORT: 503
-        switch: [399, 399]
-        window: [1, 6] # 合并风门
+      - PLC_IP: 192.168.10.20
+        PLC_PORT: 502
+        switch: [0]
+        window: [1, 12] # 合并风门
+        skip_window: [9,10]
         mapping:
-          window_src: [2, 4, 6]
-          fan_start: 27  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [13, -1, 14] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          window_src: [11, 12]
+          fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
+          valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         # 设备状态信息
         states:
-          switch: [363, 363]
-          window: [365, 370]
-          valve: [377, 378]
-          fan: [391, 393]
+          switch: [81]
+          window: [41, 48]
+          valve: [61]
+          fan: [71, 72]
           
 
       # plc cainnet #2
-      - PLC_IP: 192.168.0.20
+      - PLC_IP: 192.168.10.20
         PLC_PORT: 502
-        switch: [399, 399]
-        window: [7, 12] # 合并风门
+        switch: [0]
+        window: [1, 12] # 合并风门
+        skip_window: [9,10]
         mapping:
-          window_src: [11, 12]  # 表示哪些window有风机，是个id列表，不是范围
-          fan_start: 19  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [16, 17] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          window_src: [11, 12]
+          fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
+          valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
-      # 设备状态信息
+        # 设备状态信息
         states:
-          switch: [363, 363]
-          window: [371, 376]
-          fan: [383, 384]
-          valve: [380, 381]          
+          switch: [81]
+          window: [41, 48]
+          valve: [61]
+          fan: [71, 72] 
