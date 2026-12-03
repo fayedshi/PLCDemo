@@ -190,39 +190,22 @@ def get_history_data(request: Request,house_code: str, start_time: str,end_time:
     try:
         # language="sql" 显式指定使用 SQL引擎
         logger.info(f'to exectue {query}')
-        # table = influx_client.query(query=query, language="sql")
         resp = requests.get(
-            f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
-            params={"query": query, "fmt": "parquet"}
+            f"{request.app.state.quest_db_url}/exec",  # 原来exp接口 "http://localhost:9000/exp"
+            params={"query": query}
         )
         resp.raise_for_status()
-        table = pq.read_table(io.BytesIO(resp.content))
+        data = resp.json()
 
-        # 4. 将 PyArrow Table 转换为 Pandas DataFrame
-        if table.num_rows == 0:
-            return pd.DataFrame()
-        # 将 PyArrow Table 转换为 Pandas DataFrame 以便后续分析
-        df = table.to_pandas()
-        logger.info(f'found data, {df}')
-        # logger.info(f"查询到 {len(df)} 条数据")
-        df['time'] = pd.to_datetime(df['chart_time']) + timedelta(hours=8)
-        df['time'] = df['time'].dt.strftime('%y-%m-%d %H:%M')
-     
-        
-        # 5. 核心：只筛选前端需要的 4 列
-        # final_df = df[['time', 'avg', 'min', 'max']]
-        # 某个时间点可能没有数据，需要将NaN转为None ,前端js可以识别null
-        df = df.replace({np.nan: None})
-        # logger.info('final df', final_df)
+        dataset = data.get("dataset", [])
+        if not dataset:
+            return []
+        columns = [col["name"] for col in data.get("columns", [])]
+        # logger.info(f'found data: {(dataset)}')
 
-        # 6. 一键转为 Python 列表字典结构 (对应 JSON 中的 [{...}, {...}])
-        # orient='records' 是关键，它会自动处理 Pandas 中的 NaN 值为 Python 的 None (即 JSON 的 null)
-        json_structure = df.to_dict(orient='records')
-        # logger.info('json_structure',json_structure)
-        # logger.info('df.head: ',df.head())
+        # 3. 一行列表推导式直接组装成前端需要的字典列表（原生 null 自动转为 None）
+        json_structure = [dict(zip(columns, row)) for row in dataset]
+        logger.info(f'json_structure: {json_structure}')
         return json_structure
     except Exception as e:
         logger.error(f"查询失败: {e}")
-    # finally:
-    #     influx_client.close()
-
