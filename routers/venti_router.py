@@ -187,7 +187,7 @@ async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, c
         # logger.info(f'dev_start: {dev_start}')
         plc_client = websocket.app.state.plc_conns[house_index][cc_index]
         logger.info(f'plc_client: {plc_client}')
-        cates=['switch','window','fan','valve']
+        cates=['switch','simple_window','fan_window','valve', 'fan']
         while True:
             for cate in cates:
                 if cate in states_obj:
@@ -195,6 +195,12 @@ async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, c
                     end=states_obj[cate][1]
                     dev_state_cache = await websocket.app.state.partial_read(plc_client, start, end - start + 1)
                     states_buffer[cate] = dev_state_cache
+            
+            # unify simple_window', 'fan_window' as one window category
+            win_states= states_buffer['simple_window'] + states_buffer['fan_window']
+            states_buffer.pop("simple_window", None)
+            states_buffer.pop("fan_window", None)
+            states_buffer['window'] = win_states    
             logger.debug(f'states_buffer: {states_buffer}')
             await websocket.send_json(states_buffer)
             # send to vue every 2 sec
