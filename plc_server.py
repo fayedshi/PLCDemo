@@ -129,17 +129,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(dashboard_router.router, tags=["首页"])
-app.include_router(gran_router.router, tags=["仓房管理模块"])
+# app.include_router(gran_router.router, tags=["仓房管理模块"])
 app.include_router(venti_router.router, tags=["通风管理模块"])
-app.include_router(temp_router.router, tags=["测温模块"])
-app.include_router(power_router.router, tags=["能耗监控模块"])
-app.include_router(alarm_router.router, tags=["报警模块"])
-app.include_router(ca_config_router.router, tags=["报警模块"])
-app.include_router(gas_router.router, tags=["气体检测模块"])
-app.include_router(video_router.router, tags=["安防监控模块"])
-app.include_router(silo_access_router.router, tags=["粮仓门禁代理"])
-app.include_router(auth_router.router, tags=["登录模块"])
-app.include_router(solar_router.router, tags=["太阳能供电模块"])
+# app.include_router(temp_router.router, tags=["测温模块"])
+# app.include_router(power_router.router, tags=["能耗监控模块"])
+# app.include_router(alarm_router.router, tags=["报警模块"])
+# app.include_router(ca_config_router.router, tags=["报警模块"])
+# app.include_router(gas_router.router, tags=["气体检测模块"])
+# app.include_router(video_router.router, tags=["安防监控模块"])
+# app.include_router(silo_access_router.router, tags=["粮仓门禁代理"])
+# app.include_router(auth_router.router, tags=["登录模块"])
+# app.include_router(solar_router.router, tags=["太阳能供电模块"])
 # 1. 解决跨域问题（允许 Vue 前端和手机端访问）
 app.add_middleware(
     CORSMiddleware,
@@ -166,11 +166,11 @@ async def initialize():
             app.state.plc_conns[index].append(plc_client_main) # 有两个PLC
         
         logger.info(f"PLC house {gran['code']}【lifespan】物理通道已建立")
-        if 'gas_detect' in gran:
-            plc_client_gas = AsyncModbusTcpClient(gran['gas_detect']['PLC_IP'], port=gran['gas_detect']['PLC_PORT'], 
-                reconnect_delay=1.0,
-                reconnect_delay_max=120 
-            )
+        # if 'gas_detect' in gran:
+        #     plc_client_gas = AsyncModbusTcpClient(gran['gas_detect']['PLC_IP'], port=gran['gas_detect']['PLC_PORT'], 
+        #         reconnect_delay=1.0,
+        #         reconnect_delay_max=120 
+        #     )
             # 注释掉因为目前GAS只有一个PLC连接
             # logger.info("【系统启动】正在尝试与 PLC_GAS的长连接...")
             # await plc_client_gas.connect()
@@ -193,7 +193,7 @@ async def initialize():
         
         # polling_job = asyncio.create_task(plc_polling_task(index, plc_client, gran['code']))
 
-        task_check_plc_connection = asyncio.create_task(check_plc_connection(index, silo_plc_clients, gran['code']))
+        # task_check_plc_connection = asyncio.create_task(check_plc_connection(index, silo_plc_clients, gran['code']))
 
         # task_read_dev_states = asyncio.create_task(check_dev_states(index, plc_client_main, gran['code']))
 
@@ -213,7 +213,7 @@ async def initialize():
         #     task_store_gas=asyncio.create_task(store_gas(index, gran['code']))
 
         polling_tasks.extend([
-            task_check_plc_connection,
+            # task_check_plc_connection,
             # task_check_temp_alarm, 
             #   task_read_temp, 
                 # task_store_temp,
