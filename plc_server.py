@@ -44,7 +44,7 @@ async def lifespan(app: FastAPI):
     # logger.info(f'silo_cnt: {silos_cnt}')
     app.state.dev_addrs_objects=[]
     # plc connections
-    app.state.plc_conns=[[] for _ in range(silos_cnt)]
+    app.state.plc_conns=[{} for _ in range(silos_cnt)]
     
     # plc Lock
     app.state.plc_locks = [asyncio.Lock() for _ in range(silos_cnt)]
@@ -110,18 +110,17 @@ async def lifespan(app: FastAPI):
     logger.info("\n--- 📊 当前环境配置变量 ---")
 
     try:
-        polling_tasks = await initialize()
-        # polling_tasks=[]
+        await initialize()
         yield
     finally:
         logger.info("正在断开 所有PLC 连接...")
-        for task in polling_tasks:
-            task.cancel()
+        # for task in polling_tasks:
+        #     task.cancel()
 
-        try:
-            await asyncio.gather(*polling_tasks)
-        except asyncio.CancelledError:# interupted exception
-            pass
+        # try:
+        #     await asyncio.gather(*polling_tasks)
+        # except asyncio.CancelledError:# interupted exception
+        #     pass
         for plc_clients in app.state.plc_conns:
             for plc_client in list(plc_clients.values()):
                 plc_client.close()
@@ -149,23 +148,43 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+async def connect_one(house_index: int, plc_index: int, ip: str, plc_port: str):
+        # self._locks[house_code] = asyncio.Lock()
+        try:
+            # 替换为你的具体 PLC 库，如 AsyncModbusTcpClient(ip)
+            plc_client = AsyncModbusTcpClient(ip, port = plc_port, 
+                            reconnect_delay=1.0,
+                            reconnect_delay_max=120 
+                        )
+            
+            logger.info(f"【系统启动】正在尝试与 PLC house-{house_index}[{plc_index}] 建立唯一的长连接...")
+            await plc_client.connect()
+            logger.info(f"PLC house {house_index}[{plc_index}]物理通道已建立")
+            app.state.plc_conns[house_index][plc_index] = plc_client
+        except Exception as e:
+            print(f"仓房 {house_index} ({ip}) 初始连接失败: {e}")
+            app.state.plc_conns[house_index][plc_index] = plc_client = None
+
+
 async def initialize():
     polling_tasks=[]
-    for index, gran in enumerate(granaries):
+    tasks=[]
+    for house_index, gran in enumerate(granaries):
         silo_plc_clients=[]
 
         cabins= gran['PLC-Cabin-List']
-        for cabin in cabins:
-            plc_client_main = AsyncModbusTcpClient(cabin['PLC_IP'], port=cabin['PLC_PORT'], 
-                reconnect_delay=1.0,
-                reconnect_delay_max=120 
-            )
-            logger.info("【系统启动】正在尝试与 PLC 建立唯一的长连接...")
-            await plc_client_main.connect()
-            silo_plc_clients.append(plc_client_main)
-            app.state.plc_conns[index].append(plc_client_main) # 有两个PLC
+        for (cabinIndex, cabin) in enumerate(cabins):
+            # plc_client = AsyncModbusTcpClient(cabin['PLC_IP'], port=cabin['PLC_PORT'], 
+            #     reconnect_delay=1.0,
+            #     reconnect_delay_max=120 
+            # )
+
+            tasks.append(connect_one(house_index, cabinIndex, cabin['PLC_IP'], cabin['PLC_PORT']))
+            
+            # polling_tasks.append(task_plc_connect)
+            # app.state.plc_conns[index].append(plc_client) # 有两个PLC
         
-        logger.info(f"PLC house {gran['code']}【lifespan】物理通道已建立")
+        
         # if 'gas_detect' in gran:
         #     plc_client_gas = AsyncModbusTcpClient(gran['gas_detect']['PLC_IP'], port=gran['gas_detect']['PLC_PORT'], 
         #         reconnect_delay=1.0,
@@ -178,13 +197,6 @@ async def initialize():
             # silo_plc_clients.append(plc_client_gas)
             # app.state.plc_conns[index]['GAS']=plc_client_gas
 
-        # 从数据库中读取该仓房的温度报警上限
-        # gran_list= await read_granary_max_temp(gran['code'])
-        # if gran_list:
-        #     app.state.TEMP_UPPER_LIMIT_LIST[index] = gran_list[0].max_temp
-        #     logger.info(f'temp upper limit {app.state.TEMP_UPPER_LIMIT_LIST[index]}')
-        # else:
-        #     raise Exception('【ERROR：无法读取仓房温度上限】')
         
         # 从配置文件中读取设备地址
         logger.info(f'current gran {gran}')
@@ -194,39 +206,8 @@ async def initialize():
         # polling_job = asyncio.create_task(plc_polling_task(index, plc_client, gran['code']))
 
         # task_check_plc_connection = asyncio.create_task(check_plc_connection(index, silo_plc_clients, gran['code']))
+    await asyncio.gather(*tasks, return_exceptions=True)
 
-        # task_read_dev_states = asyncio.create_task(check_dev_states(index, plc_client_main, gran['code']))
-
-        # task_read_temp=asyncio.create_task(read_temp(index, plc_client_main, gran['code']))
-        # task_check_temp_alarm =asyncio.create_task(check_temp_alarm(AlarmType.TEMP_HIGH.name, gran['code'], index))
-        # task_store_temp=asyncio.create_task(store_temp(index, gran['code']))
-
-        # task_read_humid=asyncio.create_task(read_humid(index, plc_client_main, gran['code']))
-        # task_store_humid=asyncio.create_task(store_humid(index, gran['code']))
-        
-        # task_read_power=asyncio.create_task(read_power(index, plc_client_main, gran['code']))
-        # task_store_power=asyncio.create_task(store_power(index, gran['code']))
-
-        # gas concentration reading
-        # if 'gas_detect' in gran:
-        #     task_read_gas=asyncio.create_task(read_gas(index, plc_client_gas, gran['code']))
-        #     task_store_gas=asyncio.create_task(store_gas(index, gran['code']))
-
-        polling_tasks.extend([
-            # task_check_plc_connection,
-            # task_check_temp_alarm, 
-            #   task_read_temp, 
-                # task_store_temp,
-                # task_read_humid, 
-                # task_store_humid, 
-                # task_read_power, 
-                # task_store_power,
-                # task_read_gas,
-                # task_store_gas,
-                # task_read_dev_states
-                ]) 
-        
-    return polling_tasks
 
 async def init_admin():
     async with AsyncSessionLocal() as session:
