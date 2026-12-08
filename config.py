@@ -16,7 +16,7 @@ def load_config():
     else:
         # 本地開發環境
         current_dir = os.path.dirname(os.path.abspath(__file__))
-    yaml_path = os.path.join(current_dir, f'{args.env}.yaml') 
+    yaml_path = os.path.join(current_dir, f'config.{args.env}.yaml') 
     with open(yaml_path, 'r', encoding='utf-8') as file:
         # 2. 使用 yaml.safe_load 读取文件内容
         config_data = yaml.safe_load(file)

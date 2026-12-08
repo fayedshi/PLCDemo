@@ -13,9 +13,9 @@ import jwt
 from datetime import datetime, timedelta
 from typing import List
 
-from auth_util import  generate_secure_password, is_admin
+
 from enums.enum_user_role import UserRole
-import models, schemas, database
+import models, schemas
 from logger.demo_logger import logger
 
 SECRET_KEY = "GRAIN_ELEVATOR_SUPER_SECRET_KEY"
