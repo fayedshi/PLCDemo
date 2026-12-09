@@ -347,7 +347,7 @@ async def load_dev_states(plc_client, house_index):
     # house_index = int(house_code) -1
     states_obj= settings.granaries[house_index]['devices_addr']['states']
     states_buffer_obj={}
-    logger.info(f'house-{house_index+1}, states_obj: {states_obj}')
+    logger.debug(f'house-{house_index+1}, states_obj: {states_obj}')
     # plc_client=websocket.app.state.plc_conns[house_index]
     # cates=['control','windows', 'dampers', 'blowers','exhaustFans','airConditioners']
     cates = [dev for dev in Device.__members__]
@@ -388,7 +388,7 @@ async def save_to_history_db(alarm_data: dict):
             logger.info(f"❌ 报警入库失败，已自动回滚: {e}")
 
 async def gen_alarm(event_type, custom_key, house_code, msg):
-    logger.info(f'in gen_alarm {msg}')
+    logger.debug(f'in gen_alarm {msg}')
     alarm_key = f"{house_code}_{event_type}"
     if custom_key:
         alarm_key= f'{alarm_key}_{custom_key}'
@@ -441,7 +441,7 @@ async def check_dev_states(index, plc_client, house_code):
                     if state == 6:
                         msg=f"🔴 仓房 {house_code}, 设备故障：{cate}-{dev_index+1}"
                         await gen_alarm(AlarmType.DEVICE_MALFUNCTION.name, f'{cate}-{dev_index+1}', house_code, msg)
-                        logger.info(f'house-{house_code}创建alarm 设备报警 {msg}')
+                        logger.debug(f'house-{house_code}创建alarm 设备报警 {msg}')
                     else:
                         await clear_alarm(AlarmType.DEVICE_MALFUNCTION.name, f'{cate}-{dev_index+1}', house_code)
         except Exception as e:
@@ -549,7 +549,7 @@ async def read_power(index, plc_client, house_code):
         try:
             logger.debug('in read_power')
             raw_regs=await partial_read(index, plc_client,405,10)
-            logger.info(f'power raw_regs, {raw_regs}')
+            logger.debug(f'power raw_regs, {raw_regs}')
             data = []
             # 每次跳 2 步
             for i in range(0, len(raw_regs), 2):
@@ -561,7 +561,7 @@ async def read_power(index, plc_client, house_code):
                 else:
                     data.append(round(registers_to_val(raw_regs[i],raw_regs[1+1],'f'),1))
             app.state.global_power_cache[index] = data
-            logger.info(f'能耗数据: {app.state.global_power_cache[index]}')
+            logger.debug(f'能耗数据: {app.state.global_power_cache[index]}')
         except Exception as e:
             logger.error(f'house-{house_code}############## read_power 发生异常: {e}')
         await asyncio.sleep(GLOBAL_POLLING_INTERVAL)

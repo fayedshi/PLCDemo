@@ -26,7 +26,7 @@ print(config_data)
 
 # 像操作普通字典一样读取数据
 print(config_data['database']['password'])  # 输出: localhost
-print(config_data['tags'][0])     
+
 
 # DATABASE_URL = "sqlite:///./crud_test.db"
 

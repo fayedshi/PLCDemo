@@ -59,26 +59,43 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
     # 3. 执行查询并转换数据
     try:
         # language="sql" 显式指定使用 SQL引擎
-        logger.info(f'to exectue,{query}')
-        resp = requests.get(
-            f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
-            params={"query": query, "fmt": "parquet"}
-        )
-        resp.raise_for_status()
-        table = pq.read_table(io.BytesIO(resp.content))
+        logger.debug(f'to exectue,{query}')
+        # resp = requests.get(
+        #     f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
+        #     params={"query": query, "fmt": "parquet"}
+        # )
+        # resp.raise_for_status()
+        # table = pq.read_table(io.BytesIO(resp.content))
 
+        resp = requests.get(
+                    f"{request.app.state.quest_db_url}/exec",  # 原来exp接口 "http://localhost:9000/exp"
+                    params={"query": query}
+            )
+        resp.raise_for_status()
+        data = resp.json()
+        dataset = data.get("dataset", [])
+        if not dataset:
+            return []
+        columns = [col["name"] for col in data.get("columns", [])]
+        # logger.info(f'found data: {(dataset)}')
+
+        # 3. 一行列表推导式直接组装成前端需要的字典列表（原生 null 自动转为 None）
+        json_structure = [dict(zip(columns, row)) for row in dataset]
+        logger.debug(f'json_structure: {json_structure}')
+        return json_structure[0]
+    
         # encoded_query = urllib.parse.quote(query)
         # df = pd.read_csv(f"{request.app.state.questdb_url}/exp?query={encoded_query}")
 
         # 4. 将 PyArrow Table 转换为 Pandas DataFrame
-        if table.num_rows == 0:
-            return pd.DataFrame()
-        # # 将 PyArrsow Table 转换为 Pandas DataFrame 以便后续分析
-        df = table.to_pandas()
-        logger.info(f'found data, {df}')
-        logger.info(f"查询到 {len(df)} 条数据")
-        # logger.info('df.head: ',df.head())
-        return df.to_dict(orient="records")[0]
+        # if table.num_rows == 0:
+        #     return pd.DataFrame()
+        # # # 将 PyArrsow Table 转换为 Pandas DataFrame 以便后续分析
+        # df = table.to_pandas()
+        # logger.info(f'found data, {df}')
+        # logger.info(f"查询到 {len(df)} 条数据")
+        # # logger.info('df.head: ',df.head())
+        # return df.to_dict(orient="records")[0]
     except Exception as e:
         logger.error(f"查询失败: {e}")
     # finally:
