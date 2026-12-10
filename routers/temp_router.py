@@ -53,7 +53,7 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
             FROM plc_temp_data 
             WHERE station_id= '{house_code}' and timestamp >= '{start_time}' 
             order by timestamp asc
-            limit 1
+            limit 2
             """
 
     # 3. 执行查询并转换数据
@@ -77,11 +77,11 @@ def show_cords_temp(request: Request, input_time: str, house_code: str):
         if not dataset:
             return []
         columns = [col["name"] for col in data.get("columns", [])]
-        # logger.info(f'found data: {(dataset)}')
+        logger.info(f'found data: {dataset}')
 
         # 3. 一行列表推导式直接组装成前端需要的字典列表（原生 null 自动转为 None）
         json_structure = [dict(zip(columns, row)) for row in dataset]
-        logger.debug(f'json_structure: {json_structure}')
+        logger.info(f'json_structure: {json_structure}')
         return json_structure[0]
     
         # encoded_query = urllib.parse.quote(query)
