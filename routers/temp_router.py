@@ -1,6 +1,6 @@
 import urllib
 import requests                      
-from fastapi import APIRouter, Request, Query
+from fastapi import APIRouter, HTTPException, Request, Query
 
 from datetime import timedelta
 
@@ -28,78 +28,53 @@ router = APIRouter()
 
 @router.get("/api/tempreport")
 def show_cords_temp(request: Request, input_time: str, house_code: str):
-    logger.info(f'input_time: {input_time}')
-    # influx_client=InfluxDBClient3(host=request.app.state.quest_db_url, token=request.app.state.influx_token, database="my_db")
-    
-    # input_time = obj.get('input_time')
-    # start_time = f"{input_time}:00Z"
-    # dt_obj = datetime.fromisoformat(input_time)
-    # new_dt_obj = dt_obj + timedelta(minutes=1)
-    # end_time = new_dt_obj.strftime('%Y-%m-%dT%H:%M:%SZ')
-    
-    temp_cols = [f"temp{i}" for i in range(140)]
-    temp_all_cols = ", ".join(temp_cols)
 
-    if not input_time:
-        query = f"""
-            SELECT {temp_all_cols},timestamp FROM plc_temp_data 
-            WHERE station_id= '{house_code}' and timestamp >=  dateadd('d', -1, now())
-            order by timestamp desc limit 1
-            """
-    else:
-        start_time=to_utctime(input_time)
-        query = f"""
-            SELECT {temp_all_cols}, timestamp 
-            FROM plc_temp_data 
-            WHERE station_id= '{house_code}' and timestamp >= '{start_time}' 
-            order by timestamp asc
-            limit 2
-            """
-
-    # 3. 执行查询并转换数据
-    try:
-        # language="sql" 显式指定使用 SQL引擎
-        logger.debug(f'to exectue,{query}')
-        # resp = requests.get(
-        #     f"{request.app.state.quest_db_url}/exp",  # 例如 "http://localhost:9000/exp"
-        #     params={"query": query, "fmt": "parquet"}
-        # )
-        # resp.raise_for_status()
-        # table = pq.read_table(io.BytesIO(resp.content))
-
+    def fetch_questdb_row(sql_query):
         resp = requests.get(
-                    f"{request.app.state.quest_db_url}/exec",  # 原来exp接口 "http://localhost:9000/exp"
-                    params={"query": query}
-            )
+            f"{request.app.state.quest_db_url}/exec",
+            params={"query": sql_query}
+        )
         resp.raise_for_status()
         data = resp.json()
         dataset = data.get("dataset", [])
         if not dataset:
-            return []
+            return {}
         columns = [col["name"] for col in data.get("columns", [])]
-        logger.info(f'found data: {dataset}')
+        return dict(zip(columns, dataset[0]))
 
-        # 3. 一行列表推导式直接组装成前端需要的字典列表（原生 null 自动转为 None）
-        json_structure = [dict(zip(columns, row)) for row in dataset]
-        logger.info(f'json_structure: {json_structure}')
-        return json_structure[0]
+    logger.info(f'input_time: {input_time}')
+    # influx_client=InfluxDBClient3(host=request.app.state.quest_db_url, token=request.app.state.influx_token, database="my_db")
+
+    temp_cols = [f"temp{i}" for i in range(140)]
+    temp_all_cols = ", ".join(temp_cols)
     
-        # encoded_query = urllib.parse.quote(query)
-        # df = pd.read_csv(f"{request.app.state.questdb_url}/exp?query={encoded_query}")
+    humid_cols = [f"humid{i}" for i in range(140)]
+    humid_all_cols = ", ".join(humid_cols)
 
-        # 4. 将 PyArrow Table 转换为 Pandas DataFrame
-        # if table.num_rows == 0:
-        #     return pd.DataFrame()
-        # # # 将 PyArrsow Table 转换为 Pandas DataFrame 以便后续分析
-        # df = table.to_pandas()
-        # logger.info(f'found data, {df}')
-        # logger.info(f"查询到 {len(df)} 条数据")
-        # # logger.info('df.head: ',df.head())
-        # return df.to_dict(orient="records")[0]
+    if not input_time:
+        where_clause = f"WHERE station_id = '{house_code}' AND timestamp >= dateadd('d', -1, now()) ORDER BY timestamp DESC LIMIT 1"
+    else:
+        start_time = to_utctime(input_time)
+        where_clause = f"WHERE station_id = '{house_code}' AND timestamp >= '{start_time}' ORDER BY timestamp ASC LIMIT 1"
+
+    query_temp = f"SELECT {temp_all_cols}, timestamp FROM plc_temp_data {where_clause}"
+    query_humid = f"SELECT {humid_all_cols}, timestamp FROM plc_humid_data {where_clause}"
+
+    # 2. 执行查询并合并结果
+    try:
+        temp_data = fetch_questdb_row(query_temp)
+        humid_data = fetch_questdb_row(query_humid)
+
+        if not temp_data and not humid_data:
+            return {}
+
+        # 合并两个字典（humid_data 里的 timestamp 会覆盖 temp_data 的，如果都需要可提前重命名）
+        merged_result = {**temp_data, **humid_data}
+        
+        logger.debug(f'merged_result: {merged_result}')
+        return merged_result  # 如果外部需要列表格式，改为 return [merged_result]
     except Exception as e:
-        logger.error(f"查询失败: {e}")
-    # finally:
-    #     influx_client.close()
+        raise HTTPException(status_code=500, detail=f"查询失败: {e}")
 
 
 @router.get("/api/temp-trend")
