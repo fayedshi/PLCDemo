@@ -80,7 +80,7 @@ granaries:
         # skip_window: [9,10]
         window_fan_mapping:
           window_src: [11, 14] #表示范围：起始地址和终点地址
-          fan_win_loc: [0, 6, 7, 12] #列表
+          fan_win_loc: [0, 6, 7, 13] #列表
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, 22, 23, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
@@ -93,111 +93,108 @@ granaries:
           fan: [71, 74]
           
 
-      # plc cainnet #2
+      # plc cainnet #2 9-4-4
       - PLC_IP: 192.168.10.13
         PLC_PORT: 502
         switch: 0
-        simple_window: [1, 8] # 合并风门
-        # skip_window: [9,10]
+        simple_window: [1, 9] # 合并风门
         window_fan_mapping:
-          fan_win_loc: [0, 3]
-          window_src: [11, 12]
+          window_src: [11, 14] #表示范围：起始地址和终点地址
+          fan_win_loc: [0, 6, 7, 12] #列表
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [21, 22, 23, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         # 设备状态信息
         states:
           switch: [81, 81]
-          simple_window: [41, 48]
-          fan_window: [51, 52]
-          valve: [61, 61]
-          fan: [71, 72]
+          simple_window: [41, 49]
+          fan_window: [51, 54]
+          valve: [61, 64]
+          fan: [71, 74]
 
-  - code: '025'
+  - code: '138-139'
     PLC-Cabin-List:
-      # plc cainnet #1 8-2-1
+      # plc cainnet #1 10-4-4
       - PLC_IP: 192.168.10.14
         PLC_PORT: 502
         switch: 0
-        simple_window: [1, 8] # 合并风门
+        simple_window: [1, 10] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 3]
-          window_src: [11, 12]
+          window_src: [11, 14] #表示范围：起始地址和终点地址
+          fan_win_loc: [0, 6, 7, 13] #列表
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [21, 22, 23, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         # 设备状态信息
         states:
           switch: [81, 81]
-          simple_window: [41, 48]
-          fan_window: [51, 52]
-          valve: [61, 61]
-          fan: [71, 72]
+          simple_window: [41, 50]
+          fan_window: [51, 54]
+          valve: [61, 64]
+          fan: [71, 74]
           
 
-      # plc cainnet #2
+      # plc cainnet #2 9-4-4
       - PLC_IP: 192.168.10.15
         PLC_PORT: 502
         switch: 0
-        simple_window: [1, 8] # 合并风门
-        # skip_window: [9,10]
+        simple_window: [1, 9] # 合并风门
         window_fan_mapping:
-          fan_win_loc: [0, 3]
-          window_src: [11, 12]
+          window_src: [11, 14] #表示范围：起始地址和终点地址
+          fan_win_loc: [0, 5, 6, 12] #列表
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [21, 22, 23, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         # 设备状态信息
         states:
           switch: [81, 81]
-          simple_window: [41, 48]
-          fan_window: [51, 52]
-          valve: [61, 61]
-          fan: [71, 72]
+          simple_window: [41, 49]
+          fan_window: [51, 54]
+          valve: [61, 64]
+          fan: [71, 74]
 
-  - code: '026'
+  - code: '140-141'
     PLC-Cabin-List:
-      # plc cainnet #1 8-2-1
+      # plc cainnet #1 10-4-4
       - PLC_IP: 192.168.10.16
         PLC_PORT: 502
         switch: 0
-        simple_window: [1, 8] # 合并风门
+        simple_window: [1, 10] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 3]
-          window_src: [11, 12]
+          window_src: [11, 14] #表示范围：起始地址和终点地址
+          fan_win_loc: [0, 6, 7, 13] #列表
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [21, 22, 23, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         # 设备状态信息
         states:
           switch: [81, 81]
-          simple_window: [41, 48]
-          fan_window: [51, 52]
-          valve: [61, 61]
-          fan: [71, 72]
-          
+          simple_window: [41, 50]
+          fan_window: [51, 54]
+          valve: [61, 64]
+          fan: [71, 74]
 
-      # plc cainnet #2
+      # plc cainnet #2 10-4-4
       - PLC_IP: 192.168.10.17
         PLC_PORT: 502
         switch: 0
-        simple_window: [1, 8] # 合并风门
+        simple_window: [1, 10] # 合并风门
         # skip_window: [9,10]
-        window_fan_mapping:          
-          fan_win_loc: [0, 3]
-          window_src: [11, 12]
+        window_fan_mapping:
+          window_src: [11, 14] #表示范围：起始地址和终点地址
+          fan_win_loc: [0, 6, 7, 13] #列表
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
-          valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
+          valve_list: [21, 22, 23, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
         
         # 设备状态信息
         states:
           switch: [81, 81]
-          simple_window: [41, 48]
-          fan_window: [51, 52]
-          valve: [61, 61]
-          fan: [71, 72]
+          simple_window: [41, 50]
+          fan_window: [51, 54]
+          valve: [61, 64]
+          fan: [71, 74]
 
   - code: '027'
     PLC-Cabin-List:
