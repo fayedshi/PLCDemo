@@ -1,24 +1,8 @@
-
-from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
-from pydantic_settings import BaseSettings
-# from config import settings
-import argparse
 from sqlalchemy.engine import URL
-import yaml
-
-
-import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
-
-# from config_loader import load_config
-
 from config import settings
-# with open('dev.yaml', 'r', encoding='utf-8') as file:
-#     # 2. 使用 yaml.safe_load 读取文件内容
-#     config_data = yaml.safe_load(file)
 
 config_data=settings.raw_config
 # 查看读取出来的 Python 字典
@@ -27,8 +11,6 @@ print(config_data)
 # 像操作普通字典一样读取数据
 print(config_data['database']['password'])  # 输出: localhost
 
-
-# DATABASE_URL = "sqlite:///./crud_test.db"
 
 url_object = URL.create(
     drivername="mysql+aiomysql",

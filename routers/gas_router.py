@@ -1,12 +1,8 @@
 import asyncio
 import io
-
 from fastapi import APIRouter, Request, WebSocket
-
-
 from fastapi import APIRouter, Request
 import pyarrow.parquet as pq
-from influxdb_client_3 import InfluxDBClient3
 import pandas as pd
 
 

@@ -393,7 +393,7 @@ async def gen_alarm(event_type, custom_key, house_code, msg):
     if custom_key:
         alarm_key= f'{alarm_key}_{custom_key}'
     if alarm_key not in app.state.active_alarms or not app.state.active_alarms[alarm_key]:
-        logger.info(f'======> No existing temp alarm in house-{house_code}, generating... ')
+        logger.info(f'======> No existing {alarm_key} in house-{house_code}, generating... ')
         alarm_data = create_alarm_json(event_type, custom_key, house_code, msg)
         app.state.active_alarms[alarm_key]= alarm_data
  
