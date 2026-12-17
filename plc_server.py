@@ -42,59 +42,7 @@ async def lifespan(app: FastAPI):
     app.state.partial_read=partial_read
     app.state.write_single_reg=write_single_reg
 
-
-    # temperature
-    # app.state.global_plc_cache = [[] for _ in range(silos_cnt)]
-    # app.state.global_display_temp_cache = [[] for _ in range(silos_cnt)]
-
-    # # humid and power
-    # app.state.global_humid_cache=[[] for _ in range(silos_cnt)]
-    # app.state.global_power_cache=[[] for _ in range(silos_cnt)]
-
-    # # GAS
-    # app.state.global_gas_cache=[[] for _ in range(silos_cnt)]
-
-    # # external_temp
-    # app.state.external_temp=[None] * silos_cnt
-    # # intitialize limit array with max_temp as 100 degree
-    # app.state.TEMP_UPPER_LIMIT_LIST = [100] * silos_cnt
-
-    # #  jobs
-    # app.state.is_job_cancelled=[False] * silos_cnt
-    # # 10/05 todo: 记录被作业占用的设备列表
-    # app.state.running_devices=[{} for _ in range(silos_cnt)]
-
-    # # alarms
-    # app.state.active_alarms={}
-
-    # # influx db
-    # app.state.influx_db_url=config_data["INFLUX_DB"]['URL']
-    # app.state.influx_token=config_data["INFLUX_DB"]["TOKEN"]
-    
-    # # customize polling frequency in different cases
-    # app.state.read_temp_humid_interval={}
-    # # {house_code, read_temp_humid_interval=30}, base once/1min,  5s for live 
-
-    # app.state.read_alarm_interval=5
-    # # {house_code, read_alarm_interval}, base once/2 min,  2s for live 
-    # app.state.read_power_interval={}
-    # app.state.read_dev_state_interval={}
-    # {house_code, read_dev_state_interval}, base once/5 min,  1s for live 
-    
-    
-    # for i in range(silos_cnt):
-    #     app.state.read_temp_humid_interval[i]= 100
-    #     app.state.read_power_interval[i]=300
-    #     # app.state.read_alarm_interval[i]=100
-    #     app.state.read_dev_state_interval[i]=300
-    
     logger.info(f'read granaries: {granaries}')
-
-    
-    # async with engine.begin() as conn:
-    #     # 如果表不存在，则自动创建（生产环境建议使用 Alembic 迁移）
-    #     await conn.run_sync(Base.metadata.create_all)
-
     logger.info("connected to mysql")
     # await init_admin()
     logger.info("\n--- 📊 当前环境配置变量 ---")
@@ -149,7 +97,10 @@ async def connect_one(house_index: int, plc_index: int, ip: str, plc_port: str):
             
             logger.info(f"【系统启动】正在尝试与 PLC house-{house_index}[{plc_index}] 建立唯一的长连接...")
             await plc_client.connect()
-            logger.info(f"PLC house {house_index}[{plc_index}]物理通道已建立")
+            if plc_client.connected:
+                logger.info(f"PLC house {house_index}[{plc_index}]物理通道已建立")
+            else:
+                logger.info(f"PLC [{plc_client}]连接超时")
             app.state.plc_conns[house_index][plc_index] = plc_client
         except Exception as e:
             print(f"仓房 {house_index} ({ip}) 初始连接失败: {e}")
@@ -164,20 +115,10 @@ async def initialize():
 
         cabins= gran['PLC-Cabin-List']
         for (cabinIndex, cabin) in enumerate(cabins):
-            # plc_client = AsyncModbusTcpClient(cabin['PLC_IP'], port=cabin['PLC_PORT'], 
-            #     reconnect_delay=1.0,
-            #     reconnect_delay_max=120 
-            # )
-
             tasks.append(connect_one(house_index, cabinIndex, cabin['PLC_IP'], cabin['PLC_PORT']))
         
         # 从配置文件中读取设备地址
-        logger.info(f'current gran {gran}')
-        # app.state.dev_addrs_objects.append(gran['devices_addr'])
-        logger.info(app.state.dev_addrs_objects)
-        
-        # polling_job = asyncio.create_task(plc_polling_task(index, plc_client, gran['code']))
-
+        # logger.info(f'current gran {gran}')
         # task_check_plc_connection = asyncio.create_task(check_plc_connection(index, silo_plc_clients, gran['code']))
     await asyncio.gather(*tasks, return_exceptions=True)
 

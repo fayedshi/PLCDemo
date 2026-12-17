@@ -11,13 +11,12 @@ router = APIRouter()
 @router.websocket("/ws/dev-state/{house_index}/{cc_index}")
 async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, cc_index: int):
     await websocket.accept()
-    logger.info(f"发现/ws/dev-state/{house_index}/{cc_index}前端客户端已连接！")
+    house_code= settings.granaries[house_index]['code']
+    logger.info(f"发现客户端 【house {house_code} cabin_{cc_index}】 已连接！")
     try:
-        # house_index = int(house_index)
         states_obj= settings.granaries[house_index]['PLC-Cabin-List'][cc_index]['states']
+        
         states_buffer={}
-        # logger.info(f'dev_start: {dev_start}')
-        # plc_client = websocket.app.state.plc_conns[house_index][cc_index]
         # logger.info(f'plc_client: {plc_client}')
         cates=['switch','simple_window','fan_window','valve', 'fan']
         while True:
@@ -29,16 +28,16 @@ async def websocket_dev_state_endpoint(websocket: WebSocket, house_index: int, c
                     states_buffer[cate] = dev_state_cache
             
             # unify simple_window', 'fan_window' as one window category
-            win_states= states_buffer['simple_window'] + states_buffer['fan_window']
+            win_states= states_buffer['simple_window'] + states_buffer.get('fan_window',[])
             states_buffer.pop("simple_window", None)
             states_buffer.pop("fan_window", None)
-            states_buffer['window'] = win_states    
+            states_buffer['window'] = win_states
             logger.debug(f'states_buffer: {states_buffer}')
             await websocket.send_json(states_buffer)
             # send to vue every 2 sec
             await asyncio.sleep(1)
     except Exception as e:
-        logger.info(f"ws/dev-state/house_{house_index}/{cc_index}客户端断开连接 : {e}")
+        logger.info(f"客户端 【house {house_code} cabin_{cc_index}】 断开连接 : {e}")
 
 
 @router.get("/api/dev-address")
