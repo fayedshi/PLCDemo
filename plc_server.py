@@ -301,10 +301,11 @@ async def check_plc_connection(index, plc_clients, house_code):
             # 每1秒采集一次
             await asyncio.sleep(GLOBAL_POLLING_INTERVAL)
 
-def check_cache_val(data_cache, threshold):
-    for val in data_cache:
-        if val >= threshold:
-            logger.error(f"***************** Invalid value found: {val},时间: ")
+def check_cache_val(measure_cache, invalid_fig_list):
+    measure_set = set(measure_cache)
+    for figure in invalid_fig_list:
+        if figure in measure_set:
+            # logger.error(f"***************** Invalid value found: {figure},时间: ")
             return False
     return True
 
@@ -463,9 +464,9 @@ async def read_temp(index, plc_client, house_code):
             external_temp =await partial_read(index, plc_client,ext_temp_addr,1)
             logger.debug(f'ext_temp_addr: {ext_temp_addr} , external_temp:{external_temp}')
             # logger.info(f'temp_data: {temp_data}')
-            res =  check_cache_val(temp_data, 2000)
+            res =  check_cache_val(temp_data, [63036])
             if not res:
-                logger.info(f"house-{house_code}*****************PLC内部异常 in read_temp()，等待1分钟")
+                logger.info(f"house-{house_code}*****************Invalid value found in read_temp()，等待1分钟")
                 # app.state.global_plc_cache[index]=[]
                 await asyncio.sleep(60)
                 continue
@@ -535,8 +536,9 @@ async def read_humid(index, plc_client, house_code):
             humid_start = get_start_reg_addr(granaries[index],'humid')
             humid_cache=await partial_read(index, plc_client, humid_start,120)
             humid_cache.extend(await partial_read(index, plc_client,humid_start + 120, 20))
-            if not check_cache_val(humid_cache, 2000):
-                logger.info(f"house-{house_code}*****************check_cache_val false: ，等待1分钟")
+            # remove humid record with 0 value
+            if not check_cache_val(humid_cache, [0]):
+                logger.info(f"house-{house_code}*****************Invalid value found in read_humid()，等待1分钟")
                 await asyncio.sleep(60)
                 continue
             app.state.global_humid_cache[index] = humid_cache
