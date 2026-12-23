@@ -537,7 +537,7 @@ async def read_humid(index, plc_client, house_code):
             humid_cache=await partial_read(index, plc_client, humid_start,120)
             humid_cache.extend(await partial_read(index, plc_client,humid_start + 120, 20))
             # remove humid record with 0 value
-            if not check_cache_val(humid_cache, [0]):
+            if not check_cache_val(humid_cache, [0, 63036]):
                 logger.info(f"house-{house_code}*****************Invalid value found in read_humid()，等待1分钟")
                 await asyncio.sleep(60)
                 continue
