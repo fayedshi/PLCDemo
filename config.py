@@ -25,7 +25,7 @@ def load_config():
 def read_args():
 # 1. 解析参数并加载环境（必须在最外层）
     parser = argparse.ArgumentParser()
-    parser.add_argument('--env', choices=['xy', 'fx'])
+    parser.add_argument('--env', choices=['xy', 'fx', 'local'])
     args, _ = parser.parse_known_args()
     return args
 
