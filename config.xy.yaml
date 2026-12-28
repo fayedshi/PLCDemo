@@ -53,7 +53,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -74,7 +74,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -96,7 +96,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -117,7 +117,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -139,7 +139,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -160,7 +160,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -182,7 +182,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -203,7 +203,7 @@ granaries:
         simple_window: [1, 8] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:          
-          fan_win_loc: [0, 9]
+          fan_win_loc: [2, 7]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -225,7 +225,7 @@ granaries:
         simple_window: [1, 5] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 6]
+          fan_win_loc: [1, 5]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -246,7 +246,7 @@ granaries:
         simple_window: [1, 4] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 5]
+          fan_win_loc: [1, 4]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -268,7 +268,7 @@ granaries:
         simple_window: [1, 5] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 6]
+          fan_win_loc: [1, 5]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -289,7 +289,7 @@ granaries:
         simple_window: [1, 4] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 5]
+          fan_win_loc: [1, 4]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -311,7 +311,7 @@ granaries:
         simple_window: [1, 5] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 6]
+          fan_win_loc: [1, 5]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -332,7 +332,7 @@ granaries:
         simple_window: [1, 4] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 5]
+          fan_win_loc: [1, 4]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -354,7 +354,7 @@ granaries:
         simple_window: [1, 5] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 6]
+          fan_win_loc: [1, 5]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -375,7 +375,7 @@ granaries:
         simple_window: [1, 4] # 合并风门
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 5]
+          fan_win_loc: [1, 4]
           window_src: [11, 12]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [-1, 21] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -654,7 +654,7 @@ granaries:
         switch: 0
         simple_window: [1, 8] # 
         window_fan_mapping:
-          fan_win_loc: [0, 3, 5, 7, 9, 13]
+          fan_win_loc: [0, 3, 6, 7, 10, 13]
           window_src: [11, 16]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1, 22, 23, -1, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -675,7 +675,7 @@ granaries:
         simple_window: [1, 8] # 
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 3, 5, 7, 9, 13]
+          fan_win_loc: [0, 3, 6, 7, 10, 13]
           window_src: [11, 16]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1, 22, 23, -1, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -740,7 +740,7 @@ granaries:
         simple_window: [1, 8] # 
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 3, 5, 7, 9, 13]
+          fan_win_loc: [0, 3, 6, 7, 10, 13]
           window_src: [11, 16]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1, 22, 23, -1, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
@@ -761,7 +761,7 @@ granaries:
         simple_window: [1, 8] # 
         # skip_window: [9,10]
         window_fan_mapping:
-          fan_win_loc: [0, 3, 5, 7, 9, 13]
+          fan_win_loc: [0, 3, 6, 7, 10, 13]
           window_src: [11, 16]
           fan_start: 31  # _start表示连续的地址，从27开始，数量与window_src一致
           valve_list: [21, -1, 22, 23, -1, 24] # list表示数组，每个元素表示一个地址, eg.[43,44, 45, 46]
